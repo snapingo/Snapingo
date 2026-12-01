@@ -8,6 +8,14 @@ import { apiError, apiSuccess } from "@/lib/api/respond";
 // auto-assignment and notification behavior. See src/lib/validation/lead.ts
 // for the exact field rules.
 //
+// Sources: CONTACT_FORM, TRIP_PLANNER, TRAVEL_GUIDE, PACKAGE_INTEREST, HOTEL_BOOKING,
+// FLIGHT_BOOKING, CAB_BOOKING, GENERAL_ENQUIRY, and the mobile app's BUS_BOOKING,
+// TRAIN_BOOKING and BIKE_RENTAL. Bus and train queries send what a flight query
+// does: tripType ("one-way" | "round-trip"), fromCityName, destinationName,
+// classLabel, startDate and, for a round trip, endDate. A bike rental sends
+// destinationName (the city), classLabel (the kind of bike), startDate (pick-up)
+// and endDate (return).
+//
 // Body example:
 // {
 //   "source": "CONTACT_FORM",

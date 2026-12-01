@@ -87,3 +87,32 @@ describe("createLeadSchema", () => {
     expect(result.success).toBe(false);
   });
 });
+
+describe("createLeadSchema: the mobile app's bus, train and bike-rental queries", () => {
+  it("accepts a bus query shaped like a flight query", () => {
+    const r = createLeadSchema.safeParse({
+      ...validContact,
+      source: "BUS_BOOKING",
+      tripType: "round-trip",
+      fromCityName: "Delhi",
+      destinationName: "Manali",
+      classLabel: "AC Sleeper",
+      startDate: "2026-12-20",
+      endDate: "2026-12-25",
+    });
+    expect(r.success).toBe(true);
+  });
+  it("accepts a train query", () => {
+    expect(
+      createLeadSchema.safeParse({ ...validContact, source: "TRAIN_BOOKING", tripType: "one-way", fromCityName: "Mumbai", destinationName: "Goa", classLabel: "3A", startDate: "2026-12-20" }).success,
+    ).toBe(true);
+  });
+  it("accepts a bike rental query", () => {
+    expect(
+      createLeadSchema.safeParse({ ...validContact, source: "BIKE_RENTAL", destinationName: "Goa", classLabel: "Scooter", startDate: "2026-12-20", endDate: "2026-12-23" }).success,
+    ).toBe(true);
+  });
+  it("still refuses an unknown source", () => {
+    expect(createLeadSchema.safeParse({ ...validContact, source: "SPACESHIP_BOOKING" }).success).toBe(false);
+  });
+});
