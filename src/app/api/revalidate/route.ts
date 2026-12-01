@@ -49,7 +49,10 @@ export async function POST(request: NextRequest) {
   const refreshed: string[] = [];
   for (const item of items) {
     if (!isPublicPath(item?.path)) continue;
-    revalidatePath(item.path, item.type === "layout" ? "layout" : "page");
+    // Always as a layout: for a prerendered page like "/", the "page" kind does not
+    // clear the cached copy, while "layout" refreshes the page and everything under it
+    // (a blog list and its posts, a package and its pages).
+    revalidatePath(item.path, "layout");
     refreshed.push(item.path);
   }
   return NextResponse.json({ refreshed });
