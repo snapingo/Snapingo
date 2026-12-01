@@ -472,7 +472,7 @@ model Payment {
 // ---------------------------------------------------------------------------
 
 model CustomPackage {
-  id     String @id @default(cuid())
+  id            String @id @default(cuid())
   // Customer-facing reference printed on the PDF, e.g. SNP-2026-0042.
   // Generated in src/lib/tripId.ts. One Trip ID can carry several packages
   // for the same customer (Manali, Shimla, Goa...), up to
@@ -918,4 +918,38 @@ model Usp {
   title String
   desc  String
   order Int    @default(0)
+}
+
+// ---------------------------------------------------------------------------
+// "Our Team" and "Our Work" pages. Written in the CRM (crm.snapingo.com), only
+// read here. Keep in step with the CRM's schema.
+// ---------------------------------------------------------------------------
+
+model TeamMember {
+  id          String   @id @default(cuid())
+  name        String
+  role        String
+  bio         String?
+  photo       String
+  order       Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, order])
+}
+
+model WorkStory {
+  id          String    @id @default(cuid())
+  title       String
+  destination String?
+  description String
+  photo       String
+  tripDate    DateTime? @db.Date
+  order       Int       @default(0)
+  isPublished Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([isPublished, tripDate])
 }
