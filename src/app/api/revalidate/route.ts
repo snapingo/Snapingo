@@ -49,11 +49,14 @@ export async function POST(request: NextRequest) {
   const refreshed: string[] = [];
   for (const item of items) {
     if (!isPublicPath(item?.path)) continue;
-    // Always as a layout: for a prerendered page like "/", the "page" kind does not
-    // clear the cached copy, while "layout" refreshes the page and everything under it
-    // (a blog list and its posts, a package and its pages).
-    revalidatePath(item.path, "layout");
+    revalidatePath(item.path, "page");
     refreshed.push(item.path);
   }
+  // On Vercel a prerendered page is only reliably purged by refreshing from the
+  // root layout: the "page" kind does not clear the cached copy of "/", and a
+  // "layout" kind on a path with no layout of its own (like /our-work) clears
+  // nothing. Pages are rebuilt on their next visit, and content edits are rare,
+  // so refreshing the whole site once per request is the safe choice.
+  if (refreshed.length > 0) revalidatePath("/", "layout");
   return NextResponse.json({ refreshed });
 }
