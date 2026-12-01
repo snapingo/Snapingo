@@ -5,9 +5,10 @@ import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { createLeadSchema, type CreateLeadInput } from "@/lib/validation/lead";
 import { logLeadActivity } from "@/lib/leadActivity";
-import { sourceLabels } from "@/components/admin/leads/statusStyles";
+import { sourceLabels } from "@/lib/leadLabels";
 import { checkRateLimit, clientIpFrom } from "@/lib/rateLimit";
 import { notifyLeadAssigned, notifyLeadFollowup, notifyNewLead } from "@/lib/notifications";
+import { pickRoundRobinStaffId } from "@/lib/roundRobinPick";
 
 // Public form spam/DoS guard: this is a single anonymous action shared by
 // every lead touchpoint (contact form, trip planner, hotel/flight/cab
@@ -125,7 +126,9 @@ export async function createLeadAction(
       return { ok: true };
     }
 
-    const assignedToId = await pickLeastLoadedStaffId();
+    // Round robin when a Super Admin has switched it on in the CRM; otherwise (or if
+    // that cannot be read) the original least-loaded hand-out.
+    const assignedToId = (await pickRoundRobinStaffId()) ?? (await pickLeastLoadedStaffId());
 
     const lead = await db.lead.create({
       data: {
